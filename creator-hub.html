@@ -7,5 +7,24 @@ try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const e of form.
 document.querySelector('#save').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(values()));status.textContent='Saved on this device.';}catch{status.textContent='Device storage unavailable. Export your notes instead.';}};
 document.querySelector('#export').onclick=()=>{const blob=new Blob([JSON.stringify({title:document.title,exportedAt:new Date().toISOString(),responses:values()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='project-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Notes exported.';};
 document.querySelector('#print').onclick=()=>{for(const e of form.querySelectorAll('textarea')){e.style.height='auto';e.style.height=Math.max(100,e.scrollHeight)+'px';}window.print();};
-document.querySelector('#clear').onclick=()=>{if(confirm('Delete notes saved by this page on this device? Exported copies will remain.')){try{localStorage.removeItem(key);}catch{}form.reset();status.textContent='Saved notes deleted from this device.';}};
+document.querySelector('#clear').onclick = () => {
+  if (!confirm(
+    'Delete notes saved by this page on this device? ' +
+    'Exported copies will remain.'
+  )) return;
+  try {
+    localStorage.removeItem(key);
+    if (localStorage.getItem(key) !== null) {
+      throw new Error('Deletion not verified');
+    }
+  } catch {
+    status.textContent =
+      'Deletion could not be verified. ' +
+      'Saved notes may remain on this device.';
+    return;
+  }
+  form.reset();
+  status.textContent =
+    'Saved notes deleted from this device.';
+};
 </script></body></html>
